@@ -24,7 +24,8 @@ public class InsertionSort {
             //@ loop_invariant -1 <= j && j < i;
             //@ loop_invariant (\forall int k; (\forall int m; 0 <= m < k && k < j + 1; A[m] <= A[k]));
             //@ loop_invariant (\forall int k; (\forall int m; j+1 <= m < k && k <= i; A[m] <= A[k]));
-            //@ loop_invariant (j < i - 1 || A[j] <= key) ==> A[j] <= A[j + 1];
+            //@ loop_invariant 0 <= j < i - 1 ==> A[j] <= A[j + 1];
+            //@ loop_invariant (\forall int k; j < k <= i; A[k] >= key);
             //@ decreases j + 1;
             //@ assignable A[1..j + 1];
             while (j >= 0 && A[j] > key) {
