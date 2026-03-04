@@ -9,7 +9,12 @@ public class MergeSort {
      * - Otherwise, we split the array into two smaller subarrays,
      *   recursively sort them, and then merge the two sorted halves.
      */
-    public static void sort(int[] A) {
+    /*@ normal_behavior
+      @ requires true;
+      @ assignable A[*];
+      @ ensures true;
+      @*/
+    public static void sort(/*@ nullable*/int[] A) {
         if (A == null || A.length <= 1) {
             return;
         }
@@ -33,6 +38,12 @@ public class MergeSort {
      *   subarray A[p..r].
      *   Therefore, mergeSort correctly sorts A[p..r].
      */
+    /*@
+      @ requires A != null;
+      @ requires 0 <= p && p <= r && r < A.length;
+      @ ensures true;
+      @ decreases r - p;
+      @*/
     private static void mergeSort(int[] A, int p, int r) {
         if (p >= r) { // zero or one element?
             return;
@@ -58,6 +69,12 @@ public class MergeSort {
      *   subarray are copied.
      * - All elements from A[p..r] appear exactly once in sorted order.
      */
+    /*@
+      @ requires A != null;
+      @ requires 0 <= p && p <= q && q < r && r < A.length;
+      @ ensures true;
+      @ decreases r - p;
+      @*/
     private static void merge(int[] A, int p, int q, int r) {
         int nL = q - p + 1;   // length of left subarray A[p:q]
         int nR = r - q;       // length of right subarray A[q+1:r]
@@ -65,22 +82,38 @@ public class MergeSort {
         int[] L = new int[nL];
         int[] R = new int[nR];
 
+        int i = 0;
+        int j = 0;
+        int k = p;
+
         // Copy A[p:q] into L[0:nL-1]
-        for (int i = 0; i < nL; i++) {
+        /*@
+          @ loop_invariant 0 <= i && i <= nL;
+          @ decreases nL - i;
+          @*/
+        for (i = 0; i < nL; i++) {
             L[i] = A[p + i];
         }
 
         // Copy A[q+1:r] into R[0:nR-1]
-        for (int j = 0; j < nR; j++) {
+        /*@
+          @ loop_invariant 0 <= j && j <= nR;
+          @ decreases nR - j;
+          @*/
+        for (j = 0; j < nR; j++) {
             R[j] = A[q + j + 1];
         }
 
-        int i = 0;   // i indexes the smallest remaining element in L
-        int j = 0;   // j indexes the smallest remaining element in R
-        int k = p;   // k indexes the location in A to fill
+        i = 0;   // i indexes the smallest remaining element in L
+        j = 0;   // j indexes the smallest remaining element in R
+        k = p;   // k indexes the location in A to fill
 
         // As long as each of the arrays L and R contains an unmerged element,
         // copy the smallest unmerged element back into A[p:r].
+        /*@
+          @ loop_invariant 0 <= i && i <= nL && 0 <= j && j <= nR && p <= k && k <= r + 1;
+          @ decreases nL - i + nR - j;
+          @*/
         while (i < nL && j < nR) {
             if (L[i] <= R[j]) {
                 A[k] = L[i];
@@ -96,6 +129,10 @@ public class MergeSort {
         // remainder of the other to the end of A[p:r].
 
         // Copy remaining elements of L
+        /*@
+          @ loop_invariant 0 <= i && i <= nL && k >= p && k <= r + 1;
+          @ decreases nL - i;
+          @*/
         while (i < nL) {
             A[k] = L[i];
             i++;
@@ -103,6 +140,10 @@ public class MergeSort {
         }
 
         // Copy remaining elements of R
+        /*@
+          @ loop_invariant 0 <= j && j <= nR && k >= p && k <= r + 1;
+          @ decreases nR - j;
+          @*/
         while (j < nR) {
             A[k] = R[j];
             j++;
@@ -110,7 +151,6 @@ public class MergeSort {
         }
     }
 
-    // Test case
     public static void main(String[] args) {
         int[] A = {5, 2, 9, 1, 5, 6};
 
