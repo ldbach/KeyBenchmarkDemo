@@ -58,7 +58,7 @@ public class MergeSort {
      *   subarray are copied.
      * - All elements from A[p..r] appear exactly once in sorted order.
      */
-    /*@
+    /*@ public normal_behavior
       @ requires A != null;
       @ requires 0 <= p && p <= q && q < r && r < A.length;
       @*/
@@ -74,18 +74,18 @@ public class MergeSort {
         int k = p;
 
         // Copy A[p:q] into L[0:nL-1]
-        /*@
-          @ loop_invariant 0 <= i && i <= nL;
+        /*@ loop_invariant 0 <= i && i <= nL;
           @ decreases nL - i;
+          @ assignable L[*];
           @*/
         for (i = 0; i < nL; i++) {
             L[i] = A[p + i];
         }
 
         // Copy A[q+1:r] into R[0:nR-1]
-        /*@
-          @ loop_invariant 0 <= j && j <= nR;
+        /*@ loop_invariant 0 <= j && j <= nR;
           @ decreases nR - j;
+          @ assignable R[*];
           @*/
         for (j = 0; j < nR; j++) {
             R[j] = A[q + j + 1];
@@ -97,10 +97,10 @@ public class MergeSort {
 
         // As long as each of the arrays L and R contains an unmerged element,
         // copy the smallest unmerged element back into A[p:r].
-        /*@
-          @ loop_invariant 0 <= i && i <= nL;
+        /*@ loop_invariant 0 <= i && i <= nL;
           @ loop_invariant 0 <= j && j <= nR;
           @ decreases (nL - i) + (nR - j);
+          @ assignable A[*];
           @*/
         while (i < nL && j < nR) {
             if (L[i] <= R[j]) {
@@ -117,9 +117,9 @@ public class MergeSort {
         // remainder of the other to the end of A[p:r].
 
         // Copy remaining elements of L
-        /*@
-          @ loop_invariant 0 <= i && i <= nL;
+        /*@ loop_invariant 0 <= i && i <= nL;
           @ decreases nL - i;
+          @ assignable A[*];
           @*/
         while (i < nL) {
             A[k] = L[i];
@@ -128,9 +128,9 @@ public class MergeSort {
         }
 
         // Copy remaining elements of R
-        /*@
-          @ loop_invariant 0 <= j && j <= nR;
+        /*@ loop_invariant 0 <= j && j <= nR;
           @ decreases nR - j;
+          @ assignable A[*];
           @*/
         while (j < nR) {
             A[k] = R[j];
