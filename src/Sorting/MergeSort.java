@@ -103,6 +103,7 @@ public class MergeSort {
           @ loop_invariant L.length == nL;
           @ loop_invariant 0 <= j && j <= nR;
           @ loop_invariant R.length == nR;
+          @ loop_invariant p <= k;
           @ decreases (nL - i) + (nR - j);
           @ assignable A[*];
           @*/
@@ -123,6 +124,7 @@ public class MergeSort {
         // Copy remaining elements of L
         /*@ loop_invariant 0 <= i && i <= nL;
           @ loop_invariant L.length == nL;
+          @ loop_invariant p <= k;
           @ decreases nL - i;
           @ assignable A[*];
           @*/
@@ -135,6 +137,7 @@ public class MergeSort {
         // Copy remaining elements of R
         /*@ loop_invariant 0 <= j && j <= nR;
           @ loop_invariant R.length == nR;
+          @ loop_invariant p <= k;
           @ decreases nR - j;
           @ assignable A[*];
           @*/
