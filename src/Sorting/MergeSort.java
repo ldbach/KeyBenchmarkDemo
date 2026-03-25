@@ -75,6 +75,7 @@ public class MergeSort {
 
         // Copy A[p:q] into L[0:nL-1]
         /*@ loop_invariant 0 <= i && i <= nL;
+          @ loop_invariant L.length == nL;
           @ decreases nL - i;
           @ assignable L[*];
           @*/
@@ -84,6 +85,7 @@ public class MergeSort {
 
         // Copy A[q+1:r] into R[0:nR-1]
         /*@ loop_invariant 0 <= j && j <= nR;
+          @ loop_invariant R.length == nR;
           @ decreases nR - j;
           @ assignable R[*];
           @*/
@@ -98,7 +100,9 @@ public class MergeSort {
         // As long as each of the arrays L and R contains an unmerged element,
         // copy the smallest unmerged element back into A[p:r].
         /*@ loop_invariant 0 <= i && i <= nL;
+          @ loop_invariant L.length == nL;
           @ loop_invariant 0 <= j && j <= nR;
+          @ loop_invariant R.length == nR;
           @ decreases (nL - i) + (nR - j);
           @ assignable A[*];
           @*/
@@ -118,6 +122,7 @@ public class MergeSort {
 
         // Copy remaining elements of L
         /*@ loop_invariant 0 <= i && i <= nL;
+          @ loop_invariant L.length == nL;
           @ decreases nL - i;
           @ assignable A[*];
           @*/
@@ -129,6 +134,7 @@ public class MergeSort {
 
         // Copy remaining elements of R
         /*@ loop_invariant 0 <= j && j <= nR;
+          @ loop_invariant R.length == nR;
           @ decreases nR - j;
           @ assignable A[*];
           @*/
