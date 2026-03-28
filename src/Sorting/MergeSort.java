@@ -1,5 +1,6 @@
 package Sorting;
 
+// TODO: Not proved
 public class MergeSort {
     /**
      * Sorts the array using merge sort.
