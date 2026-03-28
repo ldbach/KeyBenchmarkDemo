@@ -50,6 +50,42 @@ public class HeapSort {
     /*@ private normal_behaviour
       @ requires A != null;
       @ requires 0 <= i && i < heapSize && heapSize <= A.length;
+      @ requires (\forall int k; 0 <= k && k < heapSize && k != i;
+      @            (2*k+1 >= heapSize || A[k] >= A[2*k+1]) &&
+      @            (2*k+2 >= heapSize || A[k] >= A[2*k+2]));
+      @ requires 2*i+1 >= heapSize ||
+      @          (A[2*i+1] <= A[i] && (2*i+2 >= heapSize || A[2*i+2] <= A[i]));
+      @ ensures (\forall int k; 0 <= k && k < heapSize;
+      @           (2*k+1 >= heapSize || A[k] >= A[2*k+1]) &&
+      @           (2*k+2 >= heapSize || A[k] >= A[2*k+2]));
+      @ measured_by heapSize - i;
+      @ assignable A[*];
+      @ also
+      @ private normal_behaviour
+      @ requires A != null;
+      @ requires 0 <= i && i < heapSize && heapSize <= A.length;
+      @ requires (\forall int k; 0 <= k && k < heapSize && k != i;
+      @            (2*k+1 >= heapSize || A[k] >= A[2*k+1]) &&
+      @            (2*k+2 >= heapSize || A[k] >= A[2*k+2]));
+      @ requires 2*i+1 < heapSize && A[2*i+1] > A[i] &&
+      @          (2*i+2 >= heapSize || A[2*i+1] >= A[2*i+2]);
+      @ ensures (\forall int k; 0 <= k && k < heapSize;
+      @           (2*k+1 >= heapSize || A[k] >= A[2*k+1]) &&
+      @           (2*k+2 >= heapSize || A[k] >= A[2*k+2]));
+      @ measured_by heapSize - i;
+      @ assignable A[*];
+      @ also
+      @ private normal_behaviour
+      @ requires A != null;
+      @ requires 0 <= i && i < heapSize && heapSize <= A.length;
+      @ requires (\forall int k; 0 <= k && k < heapSize && k != i;
+      @            (2*k+1 >= heapSize || A[k] >= A[2*k+1]) &&
+      @            (2*k+2 >= heapSize || A[k] >= A[2*k+2]));
+      @ requires 2*i+2 < heapSize && A[2*i+2] > A[i] &&
+      @          A[2*i+2] >= A[2*i+1];
+      @ ensures (\forall int k; 0 <= k && k < heapSize;
+      @           (2*k+1 >= heapSize || A[k] >= A[2*k+1]) &&
+      @           (2*k+2 >= heapSize || A[k] >= A[2*k+2]));
       @ measured_by heapSize - i;
       @ assignable A[*];
       @*/
