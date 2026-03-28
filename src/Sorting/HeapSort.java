@@ -2,6 +2,10 @@ package Sorting;
 
 // TODO: not proved
 public class HeapSort {
+    /*@ public normal_behaviour
+      @ requires A != null;
+      @ assignable A[*];
+      @*/
     public void sort(int[] A) {
         int n = A.length;
 
@@ -10,6 +14,11 @@ public class HeapSort {
 
         // Step 2: One by one extract elements from heap
         int heapSize = n;
+        /*@ loop_invariant
+          @   0 < heapSize && heapSize <= n;
+          @ decreases heapSize;
+          @ assignable A[*];
+          @*/
         for (int i = n - 1; i > 0; i--) {
             // Move current root to end (it's the largest)
             int temp = A[0];
@@ -22,13 +31,28 @@ public class HeapSort {
         }
     }
 
+    /*@ private normal_behaviour
+      @ requires A != null && n == A.length;
+      @ assignable A[*];
+      @*/
     private void buildMaxHeap(int[] A, int n) {
         // Index of last non-leaf node is (n/2) - 1
+        /*@ loop_invariant
+          @   -1 <= i && i <= (n / 2) - 1;
+          @ decreases i + 1;
+          @ assignable A[*];
+          @*/
         for (int i = (n / 2) - 1; i >= 0; i--) {
             maxHeapify(A, i, n);
         }
     }
 
+    /*@ private normal_behaviour
+      @ requires A != null;
+      @ requires 0 <= i && i < heapSize && heapSize <= A.length;
+      @ measured_by heapSize - i;
+      @ assignable A[*];
+      @*/
     private void maxHeapify(int[] A, int i, int heapSize) {
         int largest = i; // Initialize largest as root
         int l = 2 * i + 1; // Left child index
