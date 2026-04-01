@@ -39,13 +39,19 @@ public class QuickSort {
       @ requires A != null;
       @ requires 0 <= p && p <= r && r < A.length;
       @ ensures p <= \result && \result <= r;
+      @ ensures (\forall int k; p <= k && k < \result; A[k] <= A[\result]);
+      @ ensures A[\result] == \old(A[r]);
+      @ ensures (\forall int k; \result < k && k <= r; A[k] > A[\result]);
       @ assignable A[p..r];
       @*/
     private static int partition(int[] A, int p, int r) {
         int x = A[r];          // The pivot
         int i = p - 1;         // Index of smaller element
 
-        /*@ loop_invariant (p - 1 <= i && i < r) && (p <= j && j <= r) && (i < j);
+        /*@ loop_invariant p - 1 <= i && i < j && j <= r;
+          @ loop_invariant (\forall int k; p <= k && k <= i; A[k] <= x);
+          @ loop_invariant A[r] == x;
+          @ loop_invariant (\forall int k; i+1 <= k && k < j; A[k] > x);
           @ assignable A[p..r];
           @ decreasing r - j;
           @*/
