@@ -73,25 +73,9 @@ public class MergeSort {
         int j = 0;
         int k = p;
 
-        // Copy A[p:q] into L[0:nL-1]
-        /*@ loop_invariant 0 <= i && i <= nL;
-          @ loop_invariant (\forall int x; 0 <= x && x < i; L[x] == A[p + x]);
-          @ decreases nL - i;
-          @ assignable L[*];
-          @*/
-        for (i = 0; i < nL; i++) {
-            L[i] = A[p + i];
-        }
-
-        // Copy A[q+1:r] into R[0:nR-1]
-        /*@ loop_invariant 0 <= j && j <= nR;
-          @ loop_invariant (\forall int x; 0 <= x && x < j; R[x] == A[q + 1 + x]);
-          @ decreases nR - j;
-          @ assignable R[*];
-          @*/
-        for (j = 0; j < nR; j++) {
-            R[j] = A[q + j + 1];
-        }
+        // Use the verified helper to copy subarrays
+        copySubArray(A, p, L, nL);       // Copy A[p:q] into L[0:nL-1]
+        copySubArray(A, q + 1, R, nR);   // Copy A[q+1:r] into R[0:nR-1]
 
         i = 0;   // i indexes the smallest remaining element in L
         j = 0;   // j indexes the smallest remaining element in R
@@ -139,7 +123,7 @@ public class MergeSort {
 
         // Copy remaining elements of R
         /*@ loop_invariant 0 <= j && j <= nR;
-          @ loop_invariant p <= k;
+          @ loop_invariant k == p + i + j;
           @ decreases nR - j;
           @ assignable A[*];
           @*/
@@ -147,6 +131,27 @@ public class MergeSort {
             A[k] = R[j];
             j++;
             k++;
+        }
+    }
+
+    /*@ public normal_behavior
+      @ requires src != dest;
+      @ requires 0 <= srcStart && 0 <= length;
+      @ requires srcStart + length <= src.length;
+      @ requires length <= dest.length;
+      ensures (\forall int x; 0 <= x && x < length; dest[x] == src[srcStart + x]) &&
+      @       (\forall int x; length <= x && x < dest.length; dest[x] == \old(dest[x]));
+      @ assignable dest[*];
+      @*/
+    private static void copySubArray(int[] src, int srcStart, int[] dest, int length) {
+        /*@ loop_invariant 0 <= i && i <= length;
+          @ loop_invariant (\forall int x; 0 <= x && x < i; dest[x] == src[srcStart + x]);
+          @ loop_invariant (\forall int x; i <= x && x < dest.length; dest[x] == \old(dest[x]));
+          @ decreases length - i;
+          @ assignable dest[*];
+          @*/
+        for (int i = 0; i < length; i++) {
+            dest[i] = src[srcStart + i];
         }
     }
 
