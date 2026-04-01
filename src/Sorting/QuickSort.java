@@ -20,9 +20,12 @@ public class QuickSort {
         runTest("Duplicates", arr4);
     }
 
-    /**
-     * Corresponds to QUICKSORT(A, p, r) in CLRS 4th Ed.
-     */
+    /*@ public normal_behavior
+      @ requires A != null;
+      @ requires 0 <= p && r < A.length && p <= r + 1;
+      @ assignable A[*];
+      @ decreases r - p;
+      @*/
     public static void quickSort(int[] A, int p, int r) {
         if (p < r) {
             // q is the partitioning index, A[q] is now at right place
@@ -32,13 +35,20 @@ public class QuickSort {
         }
     }
 
-    /**
-     * Corresponds to PARTITION(A, p, r) in CLRS 4th Ed.
-     */
+    /*@ private normal_behavior
+      @ requires A != null;
+      @ requires 0 <= p && p <= r && r < A.length;
+      @ ensures p <= \result && \result <= r;
+      @ assignable A[p..r];
+      @*/
     private static int partition(int[] A, int p, int r) {
         int x = A[r];          // The pivot
         int i = p - 1;         // Index of smaller element
 
+        /*@ loop_invariant (p - 1 <= i && i < r) && (p <= j && j <= r) && (i < j);
+          @ assignable A[p..r];
+          @ decreasing r - j;
+          @*/
         for (int j = p; j <= r - 1; j++) {
             // If current element is smaller than or equal to pivot
             if (A[j] <= x) {
