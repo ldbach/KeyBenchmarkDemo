@@ -22,9 +22,9 @@ public class QuickSort {
 
     /*@ public normal_behavior
       @ requires A != null;
-      @ requires 0 <= p && r < A.length && p <= r + 1;
-      @ assignable A[*];
-      @ decreases r - p;
+      @ requires 0 <= p && p <= r + 1 && r < A.length;
+      @ assignable A[p..r];
+      @ measured_by (p <= r ? r - p : 0);
       @*/
     public static void quickSort(int[] A, int p, int r) {
         if (p < r) {
