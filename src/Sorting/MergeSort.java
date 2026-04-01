@@ -59,7 +59,7 @@ public class MergeSort {
      *   subarray are copied.
      * - All elements from A[p..r] appear exactly once in sorted order.
      */
-    /*@
+    /*@ public normal_behavior
       @ requires A != null;
       @ requires 0 <= p && p <= q && q < r && r < A.length;
       @*/
@@ -74,23 +74,9 @@ public class MergeSort {
         int j = 0;
         int k = p;
 
-        // Copy A[p:q] into L[0:nL-1]
-        /*@
-          @ loop_invariant 0 <= i && i <= nL;
-          @ decreases nL - i;
-          @*/
-        for (i = 0; i < nL; i++) {
-            L[i] = A[p + i];
-        }
-
-        // Copy A[q+1:r] into R[0:nR-1]
-        /*@
-          @ loop_invariant 0 <= j && j <= nR;
-          @ decreases nR - j;
-          @*/
-        for (j = 0; j < nR; j++) {
-            R[j] = A[q + j + 1];
-        }
+        // Use the verified helper to copy subarrays
+        copySubArray(A, p, L, nL);       // Copy A[p:q] into L[0:nL-1]
+        copySubArray(A, q + 1, R, nR);   // Copy A[q+1:r] into R[0:nR-1]
 
         i = 0;   // i indexes the smallest remaining element in L
         j = 0;   // j indexes the smallest remaining element in R
@@ -98,10 +84,17 @@ public class MergeSort {
 
         // As long as each of the arrays L and R contains an unmerged element,
         // copy the smallest unmerged element back into A[p:r].
-        /*@
-          @ loop_invariant 0 <= i && i <= nL;
+        /*@ loop_invariant 0 <= i && i <= nL;
           @ loop_invariant 0 <= j && j <= nR;
+          @ loop_invariant k == p + i + j;
+          @ loop_invariant (i < nL && j < nR) ==> k < A.length;
+          @ loop_invariant (\forall int x; p <= x && x < k-1; A[x] <= A[x+1]);
+          @ loop_invariant (\forall int x; p <= x && x < k;
+          @      (\exists int a; 0 <= a && a < i && A[x] == L[a]) ||
+          @      (\exists int b; 0 <= b && b < j && A[x] == R[b]));
+          @ loop_invariant (\forall int x; k <= x && x < A.length; A[x] == \old(A[x]));
           @ decreases (nL - i) + (nR - j);
+          @ assignable A[p..A.length - 1];
           @*/
         while (i < nL && j < nR) {
             if (L[i] <= R[j]) {
@@ -118,9 +111,10 @@ public class MergeSort {
         // remainder of the other to the end of A[p:r].
 
         // Copy remaining elements of L
-        /*@
-          @ loop_invariant 0 <= i && i <= nL;
+        /*@ loop_invariant 0 <= i && i <= nL;
+          @ loop_invariant k == p + i + j;
           @ decreases nL - i;
+          @ assignable A[*];
           @*/
         while (i < nL) {
             A[k] = L[i];
@@ -129,14 +123,36 @@ public class MergeSort {
         }
 
         // Copy remaining elements of R
-        /*@
-          @ loop_invariant 0 <= j && j <= nR;
+        /*@ loop_invariant 0 <= j && j <= nR;
+          @ loop_invariant k == p + i + j;
           @ decreases nR - j;
+          @ assignable A[*];
           @*/
         while (j < nR) {
             A[k] = R[j];
             j++;
             k++;
+        }
+    }
+
+    /*@ public normal_behavior
+      @ requires src != dest;
+      @ requires 0 <= srcStart && 0 <= length;
+      @ requires srcStart + length <= src.length;
+      @ requires length <= dest.length;
+      ensures (\forall int x; 0 <= x && x < length; dest[x] == src[srcStart + x]) &&
+      @       (\forall int x; length <= x && x < dest.length; dest[x] == \old(dest[x]));
+      @ assignable dest[*];
+      @*/
+    private static void copySubArray(int[] src, int srcStart, int[] dest, int length) {
+        /*@ loop_invariant 0 <= i && i <= length;
+          @ loop_invariant (\forall int x; 0 <= x && x < i; dest[x] == src[srcStart + x]);
+          @ loop_invariant (\forall int x; i <= x && x < dest.length; dest[x] == \old(dest[x]));
+          @ decreases length - i;
+          @ assignable dest[*];
+          @*/
+        for (int i = 0; i < length; i++) {
+            dest[i] = src[srcStart + i];
         }
     }
 
