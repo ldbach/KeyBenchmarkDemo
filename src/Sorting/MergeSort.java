@@ -75,8 +75,8 @@ public class MergeSort {
         int k = p;
 
         // Use the verified helper to copy subarrays
-        copySubArray(A, p, L, nL);       // Copy A[p:q] into L[0:nL-1]
-        copySubArray(A, q + 1, R, nR);   // Copy A[q+1:r] into R[0:nR-1]
+        copySubArray(A, p, L, 0, nL);      // Copy A[p:q] into L[0:nL-1]
+        copySubArray(A, q + 1, R, 0, nR);   // Copy A[q+1:r] into R[0:nR-1]
 
         i = 0;   // i indexes the smallest remaining element in L
         j = 0;   // j indexes the smallest remaining element in R
@@ -111,48 +111,32 @@ public class MergeSort {
         // remainder of the other to the end of A[p:r].
 
         // Copy remaining elements of L
-        /*@ loop_invariant 0 <= i && i <= nL;
-          @ loop_invariant k == p + i + j;
-          @ decreases nL - i;
-          @ assignable A[*];
-          @*/
-        while (i < nL) {
-            A[k] = L[i];
-            i++;
-            k++;
-        }
+        copySubArray(L, i, A, k, nL - i);
 
         // Copy remaining elements of R
-        /*@ loop_invariant 0 <= j && j <= nR;
-          @ loop_invariant k == p + i + j;
-          @ decreases nR - j;
-          @ assignable A[*];
-          @*/
-        while (j < nR) {
-            A[k] = R[j];
-            j++;
-            k++;
-        }
+        copySubArray(R, j, A, k + (nL - i), nR - j);
     }
 
     /*@ public normal_behavior
       @ requires src != dest;
-      @ requires 0 <= srcStart && 0 <= length;
+      @ requires 0 <= srcStart && 0 <= destStart && 0 <= length;
       @ requires srcStart + length <= src.length;
-      @ requires length <= dest.length;
-      ensures (\forall int x; 0 <= x && x < length; dest[x] == src[srcStart + x]) &&
-      @       (\forall int x; length <= x && x < dest.length; dest[x] == \old(dest[x]));
-      @ assignable dest[*];
+      @ requires destStart + length <= dest.length;
+      @ ensures (\forall int x; 0 <= x && x < length; dest[destStart + x] == src[srcStart + x]);
+      @ ensures (\forall int x; 0 <= x && x < destStart; dest[x] == \old(dest[x]));
+      @ ensures (\forall int x; destStart + length <= x && x < dest.length; dest[x] == \old(dest[x]));
+      @ assignable dest[destStart..destStart + length - 1];
       @*/
-    private static void copySubArray(int[] src, int srcStart, int[] dest, int length) {
-        /*@ loop_invariant 0 <= i && i <= length;
-          @ loop_invariant (\forall int x; 0 <= x && x < i; dest[x] == src[srcStart + x]);
-          @ loop_invariant (\forall int x; i <= x && x < dest.length; dest[x] == \old(dest[x]));
-          @ decreases length - i;
-          @ assignable dest[*];
-          @*/
+    private static void copySubArray(int[] src, int srcStart, int[] dest, int destStart, int length) {
+    /*@ loop_invariant 0 <= i && i <= length;
+      @ loop_invariant (\forall int x; 0 <= x && x < i; dest[destStart + x] == src[srcStart + x]);
+      @ loop_invariant (\forall int x; 0 <= x && x < destStart; dest[x] == \old(dest[x]));
+      @ loop_invariant (\forall int x; destStart + length <= x && x < dest.length; dest[x] == \old(dest[x]));
+      @ decreases length - i;
+      @ assignable dest[destStart..destStart + length - 1];
+      @*/
         for (int i = 0; i < length; i++) {
-            dest[i] = src[srcStart + i];
+            dest[destStart + i] = src[srcStart + i];
         }
     }
 
