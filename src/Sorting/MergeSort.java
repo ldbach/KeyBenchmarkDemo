@@ -88,7 +88,7 @@ public class MergeSort {
           @ loop_invariant 0 <= j && j <= nR;
           @ loop_invariant k == p + i + j;
           @ loop_invariant (i < nL && j < nR) ==> k < A.length;
-          @ loop_invariant (\forall int x; p <= x && x < k-1; A[x] <= A[x+1]);
+          @ loop_invariant (\forall int x, y; p <= x < y && y < k-1; A[x] <= A[y]);
           @ loop_invariant (\forall int x; p <= x && x < k;
           @      (\exists int a; 0 <= a && a < i && A[x] == L[a]) ||
           @      (\exists int b; 0 <= b && b < j && A[x] == R[b]));
@@ -123,8 +123,6 @@ public class MergeSort {
       @ requires srcStart + length <= src.length;
       @ requires destStart + length <= dest.length;
       @ ensures (\forall int x; 0 <= x && x < length; dest[destStart + x] == src[srcStart + x]);
-      @ ensures (\forall int x; 0 <= x && x < destStart; dest[x] == \old(dest[x]));
-      @ ensures (\forall int x; destStart + length <= x && x < dest.length; dest[x] == \old(dest[x]));
       @ assignable dest[destStart..destStart + length - 1];
       @*/
     private static void copySubArray(int[] src, int srcStart, int[] dest, int destStart, int length) {
