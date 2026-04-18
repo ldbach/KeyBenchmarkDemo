@@ -25,6 +25,10 @@ public class QuickSort {
       @ requires 0 <= p && p <= r + 1 && r < A.length;
       @ requires (\forall int i, j; 0 <= i && i < j && j < A.length ==> A[i] != A[j]);
       @ ensures (\forall int i, j; 0 <= i && i < j && j < A.length ==> A[i] != A[j]);
+      @ ensures (\forall int m; p <= m && m <= r
+      @         ==> (\exists int n; p <= n && n <= r && A[n] == \old(A[m])));
+      @ ensures (\forall int n; p <= n && n <= r
+      @         ==> (\exists int m; p <= m && m <= r && A[n] == \old(A[m])));
       @ assignable A[p..r];
       @ measured_by (p <= r ? r - p : 0);
       @*/
@@ -47,6 +51,10 @@ public class QuickSort {
       @ ensures (\forall int k; \result < k && k <= r; A[k] > A[\result]);
       @ ensures (\forall int i, j; 0 <= i && i < j && j < A.length ==> A[i] != A[j]);
       @ ensures (\forall int i, j; p <= i && i < \result && \result < j && j <= r ==> A[i] <= A[j]);
+      @ ensures (\forall int m; p <= m && m <= r
+      @         ==> (\exists int n; p <= n && n <= r && A[n] == \old(A[m])));
+      @ ensures (\forall int n; p <= n && n <= r
+      @         ==> (\exists int m; p <= m && m <= r && A[n] == \old(A[m])));
       @ assignable A[p..r];
       @*/
     private static int partition(int[] A, int p, int r) {
