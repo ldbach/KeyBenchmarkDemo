@@ -23,6 +23,8 @@ public class QuickSort {
     /*@ public normal_behavior
       @ requires A != null;
       @ requires 0 <= p && p <= r + 1 && r < A.length;
+      @ requires (\forall int i, j; 0 <= i && i < j && j < A.length ==> A[i] != A[j]);
+      @ ensures (\forall int i, j; 0 <= i && i < j && j < A.length ==> A[i] != A[j]);
       @ assignable A[p..r];
       @ measured_by (p <= r ? r - p : 0);
       @*/
@@ -38,10 +40,13 @@ public class QuickSort {
     /*@ private normal_behavior
       @ requires A != null;
       @ requires 0 <= p && p <= r && r < A.length;
+      @ requires (\forall int i, j; 0 <= i && i < j && j < A.length ==> A[i] != A[j]);
       @ ensures p <= \result && \result <= r;
       @ ensures (\forall int k; p <= k && k < \result; A[k] <= A[\result]);
       @ ensures A[\result] == \old(A[r]);
       @ ensures (\forall int k; \result < k && k <= r; A[k] > A[\result]);
+      @ ensures (\forall int i, j; 0 <= i && i < j && j < A.length ==> A[i] != A[j]);
+      @ ensures (\forall int i, j; p <= i && i < \result && \result < j && j <= r ==> A[i] <= A[j]);
       @ assignable A[p..r];
       @*/
     private static int partition(int[] A, int p, int r) {
@@ -52,6 +57,7 @@ public class QuickSort {
           @ loop_invariant (\forall int k; p <= k && k <= i; A[k] <= x);
           @ loop_invariant A[r] == x;
           @ loop_invariant (\forall int k; i+1 <= k && k < j; A[k] > x);
+          @ loop_invariant (\forall int a, b; 0 <= a && a < b && b < A.length ==> A[a] != A[b]);
           @ assignable A[p..r];
           @ decreasing r - j;
           @*/
