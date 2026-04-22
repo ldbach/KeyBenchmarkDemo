@@ -53,6 +53,12 @@ public class QuickSort {
       @         ==> (\exists int m; p <= m && m <= r && A[n] == \old(A[m])));
       @ assignable A[p..r];
       @*/
+    /* Step 1: Run Full Auto Pilot at the beginning.
+       Step 2: Try Close Provable Goals Below.
+       Step 3: If goals are not closed, then try Update Simplication Only then do step 2 again.
+       Step 4: If goals are not closed, then try Update Simplication Only and SMT Preparation,
+               then run z3 and apply it to close some open goals, do step 2 again.
+       */
     private static int partition(int[] A, int p, int r) {
         int x = A[r];          // The pivot
         int i = p - 1;         // Index of smaller element
