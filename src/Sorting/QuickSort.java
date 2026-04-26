@@ -27,6 +27,7 @@ public class QuickSort {
       @ ensures (\forall int i, j; 0 <= i && i < j && j < A.length ==> A[i] != A[j]);
       @ ensures (\forall int n; p <= n && n <= r
       @         ==> (\exists int m; p <= m && m <= r && A[n] == \old(A[m])));
+      @ ensures (\forall int i, j; p <= i && i < j && j <= r ==> A[i] <= A[j]);
       @ assignable A[p..r];
       @ measured_by (p <= r ? r - p : 0);
       @*/
