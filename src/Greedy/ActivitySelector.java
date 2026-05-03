@@ -3,6 +3,7 @@ package Greedy;
 import java.util.ArrayList;
 import java.util.Comparator;
 //import java.util.List;
+import java.util.Arrays;
 
 public class ActivitySelector {
 
@@ -106,42 +107,21 @@ public class ActivitySelector {
       @*/
     public static Activity[] greedyActivitySelector(Activity[] activities) {
         // 1. Sort activities by finish time (CLRS assumption)
-        java.util.Arrays.sort(activities, new FinishTimeComparator());
+        Arrays.sort(activities, new FinishTimeComparator());
 
+        // 2. Handle empty case
         if (activities.length == 0) {
             return new Activity[0];
         }
 
-        // Need to count first for array size
-        int count = 1;
-        int tempK = 0;
-        for (int i = 1; i < activities.length; i++) {
-            if (activities[i].start >= activities[tempK].finish) {
-                count++;
-                tempK = i;
-            }
-        }
+        // 3. Count how many activities will be selected
+        int count = countSelectedActivities(activities);
 
+        // 4. Create result array
         Activity[] selected = new Activity[count];
 
-        // 2. The first activity (earliest finish) is always selected
-        selected[0] = activities[0];
-        int k = 0; // Index of the last selected activity in activities
-        int selectedIndex = 0; // Index in selected array
-
-        // 3. Iterate through the rest
-        /*@
-          @ loop_invariant 1 <= m && m <= activities.length;
-          @ decreases activities.length - m;
-          @*/
-        for (int m = 1; m < activities.length; m++) {
-            // If the start time is >= finish time of last selected activity
-            if (activities[m].start >= activities[k].finish) {
-                selectedIndex++;
-                selected[selectedIndex] = activities[m];
-                k = m; // Update last selected index
-            }
-        }
+        // 5. Select activities
+        selectActivities(activities, selected);
 
         return selected;
     }
