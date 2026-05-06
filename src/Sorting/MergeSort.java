@@ -62,6 +62,12 @@ public class MergeSort {
     /*@ public normal_behavior
       @ requires A != null;
       @ requires 0 <= p && p <= q && q < r && r < A.length;
+      @ requires (\forall int x, y; p <= x && x < y && y <= q; A[x] <= A[y]);
+      @ requires (\forall int x, y; q+1 <= x && x < y && y <= r; A[x] <= A[y]);
+      @ ensures (\forall int x, y; p <= x && x < y && y <= r; A[x] <= A[y]);
+      @ ensures (\forall int x; p <= x && x <= r;
+      @     (\exists int y; p <= y && y <= r; A[x] == \old(A[y])));
+      @ assignable A[p..r];
       @*/
     private static void merge(int[] A, int p, int q, int r) {
         int nL = q - p + 1;   // length of left subarray A[p:q]
