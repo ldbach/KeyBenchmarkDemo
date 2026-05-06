@@ -101,7 +101,7 @@ public class ActivitySelector {
         }
     }
 
-    /*@
+    /*@ public normal_behavior
       @ requires activities != null;
       @ ensures \result != null;
       @*/
