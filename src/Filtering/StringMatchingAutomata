@@ -1,0 +1,70 @@
+package Filtering;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class StringMatchingAutomata {
+
+    public static void FINITE_AUTOMATON_MATCHER(String T, int[][] delta, int m, Map<Character, Integer> charToIndex) {
+        int n = T.length();
+        int q = 0; // current state
+
+        for (int i = 0; i < n; i++) {
+            char currentChar = T.charAt(i);
+            // Map the character to its column index in the delta table
+            if (charToIndex.containsKey(currentChar)) {
+                q = delta[q][charToIndex.get(currentChar)];
+            } else {
+                q = 0; // character not in pattern alphabet, reset to state 0
+            }
+
+            if (q == m) {
+                System.out.println("Pattern occurs with shift " + (i - m + 1));
+            }
+        }
+    }
+
+    public static int[][] COMPUTE_TRANSITION_FUNCTION(String P, char[] Sigma) {
+        int m = P.length();
+        Map<Character, Integer> charToIndex = new HashMap<>();
+        for (int i = 0; i < Sigma.length; i++) {
+            charToIndex.put(Sigma[i], i);
+        }
+
+        int[][] delta = new int[m + 1][Sigma.length];
+
+        for (int q = 0; q <= m; q++) {
+            for (int j = 0; j < Sigma.length; j++) {
+                char a = Sigma[j];
+
+                // k = min(m + 1, q + 2) - 1 (starts search at longest possible match)
+                int k = Math.min(m, q + 1);
+
+                // repeat k = k - 1 until P[k] is a suffix of P_q + a
+                while (k > 0) {
+                    String PqA = P.substring(0, q) + a;
+                    String Pk = P.substring(0, k);
+                    if (PqA.endsWith(Pk)) {
+                        break;
+                    }
+                    k--;
+                }
+                delta[q][j] = k;
+            }
+        }
+        return delta;
+    }
+
+    public static void main(String[] args) {
+        String T = "AABAACAADAABAABA";
+        String P = "AABA";
+        char[] Sigma = {'A', 'B', 'C', 'D'}; // The alphabet
+
+        // To make the matcher work, we need to pass the character mapping
+        Map<Character, Integer> charToIndex = new HashMap<>();
+        for (int i = 0; i < Sigma.length; i++) charToIndex.put(Sigma[i], i);
+
+        int[][] delta = COMPUTE_TRANSITION_FUNCTION(P, Sigma);
+        FINITE_AUTOMATON_MATCHER(T, delta, P.length(), charToIndex);
+    }
+}
