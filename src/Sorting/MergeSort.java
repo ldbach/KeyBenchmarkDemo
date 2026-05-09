@@ -93,8 +93,12 @@ public class MergeSort {
         /*@ loop_invariant 0 <= i && i <= nL;
           @ loop_invariant 0 <= j && j <= nR;
           @ loop_invariant k == p + i + j;
-          @ loop_invariant (i < nL && j < nR) ==> k < A.length;
-          @ loop_invariant (\forall int x, y; p <= x < y && y < k-1; A[x] <= A[y]);
+          @ loop_invariant p <= k && k <= r + 1;
+          @ loop_invariant (\forall int x, y; i <= x && x < y && y < nL; L[x] <= L[y]);
+          @ loop_invariant (\forall int x, y; j <= x && x < y && y < nR; R[x] <= R[y]);
+          @ loop_invariant i < nL ==> (\forall int x; p <= x && x < k; A[x] <= L[i]);
+          @ loop_invariant j < nR ==> (\forall int x; p <= x && x < k; A[x] <= R[j]);
+          @ loop_invariant (\forall int x, y; p <= x < y && y < k; A[x] <= A[y]);
           @ loop_invariant (\forall int x; p <= x && x < k;
           @      (\exists int a; 0 <= a && a < i && A[x] == L[a]) ||
           @      (\exists int b; 0 <= b && b < j && A[x] == R[b]));
