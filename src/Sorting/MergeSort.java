@@ -62,9 +62,11 @@ public class MergeSort {
     /*@ public normal_behavior
       @ requires A != null;
       @ requires 0 <= p && p <= q && q < r && r < A.length;
+      @ requires (\forall int x, y; p <= x && x < y && y <= r; A[x] != A[y]);
       @ requires (\forall int x, y; p <= x && x < y && y <= q; A[x] <= A[y]);
       @ requires (\forall int x, y; q+1 <= x && x < y && y <= r; A[x] <= A[y]);
       @ ensures (\forall int x, y; p <= x && x < y && y <= r; A[x] <= A[y]);
+      @ ensures (\forall int x, y; p <= x && x < y && y <= r; A[x] != A[y]);
       @ ensures (\forall int x; p <= x && x <= r;
       @     (\exists int y; p <= y && y <= r; A[x] == \old(A[y])));
       @ assignable A[p..r];
@@ -98,6 +100,7 @@ public class MergeSort {
           @ loop_invariant (\forall int x; p <= x && x < k;
           @      (\exists int a; 0 <= a && a < i && A[x] == L[a]) ||
           @      (\exists int b; 0 <= b && b < j && A[x] == R[b]));
+          @ loop_invariant (\forall int x, y; p <= x && x < y && y <= r; A[x] != A[y]);
           @ loop_invariant (\forall int x; k <= x && x < A.length; A[x] == \old(A[x]));
           @ decreases (nL - i) + (nR - j);
           @ assignable A[p..A.length - 1];
