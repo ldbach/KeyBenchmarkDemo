@@ -19,25 +19,45 @@ public class ActivitySelector {
         }
     }
 
-    // Explicit Comparator class instead of lambda
-    static class FinishTimeComparator implements Comparator {
+    /*@ public normal_behavior
+      @ requires activities != null;
+      @ requires activities.length >= 0;
+      @ requires (\forall int i; 0 <= i && i < activities.length; activities[i] != null);
+      @ ensures activities != null;
+      @ ensures (\forall int i; 0 <= i && i < activities.length; activities[i] != null);
+      @ ensures activities.length == \old(activities.length);
+      @ assignable activities[*];
+      @*/
+    private static void sortByFinishTime(Activity[] activities) {
         /*@
-          @ requires o1 instanceof Activity;
-          @ requires o2 instanceof Activity;
-          @ ensures \result == ((Activity)o1).finish - ((Activity)o2).finish;
-          @ ensures \result < 0 <==> ((Activity)o1).finish < ((Activity)o2).finish;
-          @ ensures \result == 0 <==> ((Activity)o1).finish == ((Activity)o2).finish;
-          @ ensures \result > 0 <==> ((Activity)o1).finish > ((Activity)o2).finish;
+          @ loop_invariant 0 <= i && i <= activities.length;
+          @ assignable activities[*];
+          @ decreases activities.length - i;
           @*/
-        public int compare(Object o1, Object o2) {
-            Activity a1 = (Activity) o1;
-            Activity a2 = (Activity) o2;
-            return a1.finish - a2.finish;
+        for (int i = 0; i < activities.length - 1; i++) {
+            int min = i;
+
+            /*@
+              @ loop_invariant i + 1 <= j && j <= activities.length;
+              @ loop_invariant 0 <= min && min < activities.length;
+              @ loop_invariant activities[min] != null;
+              @ assignable min;
+              @ decreases activities.length - j;
+              @*/
+            for (int j = i + 1; j < activities.length; j++) {
+                if (activities[j].finish < activities[min].finish) {
+                    min = j;
+                }
+            }
+
+            Activity temp = activities[i];
+            activities[i] = activities[min];
+            activities[min] = temp;
         }
     }
 
     // Helper 1: Count how many activities will be selected
-    /*@
+    /*@ public normal_behavior
       @ requires activities.length > 0;
       @ requires (\forall int j; 0 <= j && j < activities.length; activities[j] != null);
       @ ensures \result >= 1 && \result <= activities.length;
@@ -107,7 +127,7 @@ public class ActivitySelector {
       @*/
     public static Activity[] greedyActivitySelector(Activity[] activities) {
         // 1. Sort activities by finish time (CLRS assumption)
-        Arrays.sort(activities, new FinishTimeComparator());
+        sortByFinishTime(activities);
 
         // 2. Handle empty case
         if (activities.length == 0) {
