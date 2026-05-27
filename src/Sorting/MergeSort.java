@@ -102,6 +102,8 @@ public class MergeSort {
           @      (\exists int b; 0 <= b && b < j && A[x] == R[b]));
           @ loop_invariant (\forall int x, y; p <= x && x < y && y <= r; A[x] != A[y]);
           @ loop_invariant (\forall int x; k <= x && x < A.length; A[x] == \old(A[x]));
+          @ loop_invariant (\forall int x; p <= x && x <= r;
+          @     (\exists int y; p <= y && y <= r; A[x] == \old(A[y])));
           @ decreases (nL - i) + (nR - j);
           @ assignable A[p..A.length - 1];
           @*/
