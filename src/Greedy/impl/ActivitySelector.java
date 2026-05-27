@@ -26,6 +26,7 @@ public class ActivitySelector {
     private static void sortByFinishTime(Activity[] activities) {
         /*@
           @ loop_invariant 0 <= i && i <= activities.length;
+          @ loop_invariant (\forall int i; 0 <= i && i < activities.length; activities[i] != null);
           @ assignable activities[*];
           @ decreases activities.length - i;
           @*/
