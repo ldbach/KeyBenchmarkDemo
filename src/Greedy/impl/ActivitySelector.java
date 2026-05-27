@@ -20,6 +20,8 @@ public class ActivitySelector {
     /*@ public normal_behavior
       @ requires (\forall int i; 0 <= i && i < activities.length; activities[i] != null);
       @ ensures (\forall int i; 0 <= i && i < activities.length; activities[i] != null);
+      @ ensures (\forall int i, j; 0 <= i && i < j && j < activities.length;
+      @         activities[i].finish <= activities[j].finish);
       @ ensures activities.length == \old(activities.length);
       @ assignable activities[*];
       @*/
@@ -27,6 +29,8 @@ public class ActivitySelector {
         /*@
           @ loop_invariant 0 <= i && i <= activities.length;
           @ loop_invariant (\forall int i; 0 <= i && i < activities.length; activities[i] != null);
+          @ loop_invariant (\forall int a, b; 0 <= a && a < b && b < i;
+          @                activities[a].finish <= activities[b].finish);
           @ assignable activities[*];
           @ decreases activities.length - i;
           @*/
@@ -37,6 +41,8 @@ public class ActivitySelector {
               @ loop_invariant i + 1 <= j && j <= activities.length;
               @ loop_invariant 0 <= min && min < activities.length;
               @ loop_invariant activities[min] != null;
+              @ loop_invariant (\forall int k; i <= k && k < j;
+              @                activities[min].finish <= activities[k].finish);
               @ assignable min;
               @ decreases activities.length - j;
               @*/
