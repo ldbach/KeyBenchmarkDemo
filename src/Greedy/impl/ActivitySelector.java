@@ -18,10 +18,7 @@ public class ActivitySelector {
     }
 
     /*@ public normal_behavior
-      @ requires activities != null;
-      @ requires activities.length >= 0;
       @ requires (\forall int i; 0 <= i && i < activities.length; activities[i] != null);
-      @ ensures activities != null;
       @ ensures (\forall int i; 0 <= i && i < activities.length; activities[i] != null);
       @ ensures activities.length == \old(activities.length);
       @ assignable activities[*];
