@@ -2,6 +2,8 @@ package Sorting;
 
 // TODO: Not proved
 public class MergeSort {
+    private static int mergeI;
+    private static int mergeJ;
     /**
      * Sorts the array using merge sort.
      *
@@ -60,7 +62,8 @@ public class MergeSort {
      * - All elements from A[p..r] appear exactly once in sorted order.
      */
     /*@ public normal_behavior
-      @ requires A != null;
+      @ requires (\forall int x, y; p <= x && x < y && y < q - p + 1; A[x] <= A[y]);
+      @ requires (\forall int x, y; q + 1 <= x && x < y && y < r - q; A[x] <= A[y]);
       @ requires 0 <= p && p <= q && q < r && r < A.length;
       @ requires (\forall int x, y; p <= x && x < y && y <= r; A[x] != A[y]);
       @ requires (\forall int x, y; p <= x && x < y && y <= q; A[x] <= A[y]);
@@ -147,6 +150,48 @@ public class MergeSort {
         for (int i = 0; i < length; i++) {
             dest[destStart + i] = src[srcStart + i];
         }
+    }
+
+    /*@ public normal_behavior
+      @ requires L != R && L != A && A != R;
+      @ requires (\forall int x, y; 0 <= x && x < y && y < L.length; L[x] < L[y]);
+      @ requires (\forall int x, y; 0 <= x && x < y && y < R.length; R[x] < R[y]);
+      @ requires 0 <= p && p + L.length + R.length <= A.length;
+      @ ensures 0 <= mergeI && mergeI <= L.length;
+      @ ensures 0 <= mergeJ && mergeJ <= R.length;
+      @ ensures mergeI == L.length || mergeJ == R.length;
+      @ assignable A[p..p + L.length + R.length], mergeI, mergeJ;
+      @ ensures (\forall int x, y; p <= x && x < y && y < p + mergeI + mergeJ; A[x] < A[y]);
+      @*/
+    private static void mergeWhileLoop(int[] A, int p, int[] L, int[] R) {
+        int i = 0;
+        int j = 0;
+        int k = p;
+
+        /*@ loop_invariant 0 <= i && i <= L.length;
+          @ loop_invariant 0 <= j && j <= R.length;
+          @ loop_invariant k == p + i + j;
+          @ loop_invariant k <= A.length;
+          @ loop_invariant (\forall int x, y; p <= x && x < y && y < k; A[x] < A[y]);
+          @ loop_invariant (\forall int x; 0 <= x < i; L[x] <= A[k-1]);
+          @ loop_invariant (\forall int x; 0 <= x < j; R[x] <= A[k-1]);
+          @ loop_invariant (\forall int x; k <= x < A.length; A[x] == \old(A[x]));
+          @ decreases (L.length - i) + (R.length - j);
+          @ assignable A[p..p + L.length + R.length];
+          @*/
+        while (i < L.length && j < R.length) {
+            if (L[i] <= R[j]) {
+                A[k] = L[i];
+                i++;
+            } else {
+                A[k] = R[j];
+                j++;
+            }
+            k++;
+        }
+
+        mergeI = i;
+        mergeJ = j;
     }
 
     public static void main(String[] args) {
