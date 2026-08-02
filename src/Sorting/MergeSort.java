@@ -154,6 +154,7 @@ public class MergeSort {
 
     /*@ public normal_behavior
       @ requires L != R && L != A && A != R;
+      @ requires (\forall int x, y; 0 <= x && x < L.length && 0 <= y && y < R.length; L[x] != R[y]);
       @ requires (\forall int x, y; 0 <= x && x < y && y < L.length; L[x] < L[y]);
       @ requires (\forall int x, y; 0 <= x && x < y && y < R.length; R[x] < R[y]);
       @ requires 0 <= p && p + L.length + R.length <= A.length;
@@ -176,6 +177,8 @@ public class MergeSort {
           @ loop_invariant (\forall int x; 0 <= x < i; L[x] <= A[k-1]);
           @ loop_invariant (\forall int x; 0 <= x < j; R[x] <= A[k-1]);
           @ loop_invariant (\forall int x; k <= x < A.length; A[x] == \old(A[x]));
+          @ loop_invariant i < L.length && k > p ==> A[k-1] < L[i];
+          @ loop_invariant j < R.length && k > p ==> A[k-1] < R[j];
           @ decreases (L.length - i) + (R.length - j);
           @ assignable A[p..p + L.length + R.length];
           @*/
