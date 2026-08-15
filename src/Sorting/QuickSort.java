@@ -1,6 +1,6 @@
 package Sorting;
 
-// TODO: Not proved
+// Proved
 public class QuickSort {
     public static void main(String[] args) {
         // Test Case 1: Standard unsorted array

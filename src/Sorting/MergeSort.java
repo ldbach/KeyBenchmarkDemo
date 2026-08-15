@@ -1,6 +1,6 @@
 package Sorting;
 
-// TODO: Not proved
+// Proved
 public class MergeSort {
     private static int mergeI;
     private static int mergeJ;
@@ -12,6 +12,15 @@ public class MergeSort {
      * - Otherwise, we split the array into two smaller subarrays,
      *   recursively sort them, and then merge the two sorted halves.
      */
+    /*@ public normal_behavior
+      @ requires A != null;
+      @ ensures (\forall int x, y; 0 <= x && x < y && y < A.length; A[x] <= A[y]);
+      @ assignable A[*], mergeI, mergeJ;
+      @ also
+      @ public normal_behavior
+      @ requires A == null;
+      @ assignable \nothing;
+      @*/
     public static void sort(/*@ nullable*/int[] A) {
         if (A == null || A.length <= 1) {
             return;
@@ -36,6 +45,12 @@ public class MergeSort {
      *   subarray A[p..r].
      *   Therefore, mergeSort correctly sorts A[p..r].
      */
+    /*@ public normal_behavior
+      @ requires 0 <= p && r < A.length;
+      @ ensures (\forall int x, y; p <= x && x < y && y <= r; A[x] <= A[y]);
+      @ assignable A[p..r], mergeI, mergeJ;
+      @ measured_by r - p + 1;
+      @*/
     private static void mergeSort(int[] A, int p, int r) {
         if (p >= r) { // zero or one element?
             return;

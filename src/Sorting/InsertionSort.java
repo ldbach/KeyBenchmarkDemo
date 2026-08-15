@@ -1,5 +1,6 @@
 package Sorting;
 
+// Proved
 public class InsertionSort {
     /*@ normal_behavior
       @ requires A != null;
