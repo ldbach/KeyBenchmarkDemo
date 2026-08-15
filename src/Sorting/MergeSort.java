@@ -154,15 +154,18 @@ public class MergeSort {
 
     /*@ public normal_behavior
       @ requires L != R && L != A && A != R;
-      @ requires (\forall int x, y; 0 <= x && x < L.length && 0 <= y && y < R.length; L[x] != R[y]);
-      @ requires (\forall int x, y; 0 <= x && x < y && y < L.length; L[x] < L[y]);
-      @ requires (\forall int x, y; 0 <= x && x < y && y < R.length; R[x] < R[y]);
       @ requires 0 <= p && p + L.length + R.length <= A.length;
+      @ requires (\forall int x, y; 0 <= x && x < y && y < L.length; L[x] <= L[y]);
+      @ requires (\forall int x, y; 0 <= x && x < y && y < R.length; R[x] <= R[y]);
       @ ensures 0 <= mergeI && mergeI <= L.length;
       @ ensures 0 <= mergeJ && mergeJ <= R.length;
       @ ensures mergeI == L.length || mergeJ == R.length;
-      @ assignable A[p..p + L.length + R.length], mergeI, mergeJ;
-      @ ensures (\forall int x, y; p <= x && x < y && y < p + mergeI + mergeJ; A[x] < A[y]);
+      @ ensures (\forall int x, y; p <= x && x < y && y < p + mergeI + mergeJ; A[x] <= A[y]);
+      @ ensures (\forall int x, a; p <= x && x < p + mergeI + mergeJ
+      @              && mergeI <= a && a < L.length; A[x] <= L[a]);
+      @ ensures (\forall int x, b; p <= x && x < p + mergeI + mergeJ
+      @              && mergeJ <= b && b < R.length; A[x] <= R[b]);
+      @ assignable A[p..p + L.length + R.length - 1], mergeI, mergeJ;
       @*/
     private static void mergeWhileLoop(int[] A, int p, int[] L, int[] R) {
         int i = 0;
@@ -172,15 +175,15 @@ public class MergeSort {
         /*@ loop_invariant 0 <= i && i <= L.length;
           @ loop_invariant 0 <= j && j <= R.length;
           @ loop_invariant k == p + i + j;
-          @ loop_invariant k <= A.length;
-          @ loop_invariant (\forall int x, y; p <= x && x < y && y < k; A[x] < A[y]);
-          @ loop_invariant (\forall int x; 0 <= x < i; L[x] <= A[k-1]);
-          @ loop_invariant (\forall int x; 0 <= x < j; R[x] <= A[k-1]);
-          @ loop_invariant (\forall int x; k <= x < A.length; A[x] == \old(A[x]));
-          @ loop_invariant i < L.length && k > p ==> A[k-1] < L[i];
-          @ loop_invariant j < R.length && k > p ==> A[k-1] < R[j];
+          @ loop_invariant (\forall int x, y; 0 <= x && x < y && y < L.length; L[x] <= L[y]);
+          @ loop_invariant (\forall int x, y; 0 <= x && x < y && y < R.length; R[x] <= R[y]);
+          @ loop_invariant (\forall int x, y; p <= x && x < y && y < k; A[x] <= A[y]);
+          @ loop_invariant (\forall int x, a; p <= x && x < k && i <= a && a < L.length;
+          @             A[x] <= L[a]);
+          @ loop_invariant (\forall int x, b; p <= x && x < k && j <= b && b < R.length;
+          @             A[x] <= R[b]);
           @ decreases (L.length - i) + (R.length - j);
-          @ assignable A[p..p + L.length + R.length];
+          @ assignable A[p..p + L.length + R.length - 1];
           @*/
         while (i < L.length && j < R.length) {
             if (L[i] <= R[j]) {
