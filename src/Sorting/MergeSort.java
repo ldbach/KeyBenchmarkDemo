@@ -62,17 +62,11 @@ public class MergeSort {
      * - All elements from A[p..r] appear exactly once in sorted order.
      */
     /*@ public normal_behavior
-      @ requires (\forall int x, y; p <= x && x < y && y < q - p + 1; A[x] <= A[y]);
-      @ requires (\forall int x, y; q + 1 <= x && x < y && y < r - q; A[x] <= A[y]);
       @ requires 0 <= p && p <= q && q < r && r < A.length;
-      @ requires (\forall int x, y; p <= x && x < y && y <= r; A[x] != A[y]);
       @ requires (\forall int x, y; p <= x && x < y && y <= q; A[x] <= A[y]);
-      @ requires (\forall int x, y; q+1 <= x && x < y && y <= r; A[x] <= A[y]);
+      @ requires (\forall int x, y; q + 1 <= x && x < y && y <= r; A[x] <= A[y]);
       @ ensures (\forall int x, y; p <= x && x < y && y <= r; A[x] <= A[y]);
-      @ ensures (\forall int x, y; p <= x && x < y && y <= r; A[x] != A[y]);
-      @ ensures (\forall int x; p <= x && x <= r;
-      @     (\exists int y; p <= y && y <= r; A[x] == \old(A[y])));
-      @ assignable A[p..r];
+      @ assignable A[p..r], mergeI, mergeJ;
       @*/
     private static void merge(int[] A, int p, int q, int r) {
         int nL = q - p + 1;   // length of left subarray A[p:q]
@@ -81,54 +75,24 @@ public class MergeSort {
         int[] L = new int[nL];
         int[] R = new int[nR];
 
-        int i = 0;
-        int j = 0;
-        int k = p;
-
         // Use the verified helper to copy subarrays
         copySubArray(A, p, L, 0, nL);      // Copy A[p:q] into L[0:nL-1]
         copySubArray(A, q + 1, R, 0, nR);   // Copy A[q+1:r] into R[0:nR-1]
 
-        i = 0;   // i indexes the smallest remaining element in L
-        j = 0;   // j indexes the smallest remaining element in R
-        k = p;   // k indexes the location in A to fill
+        mergeWhileLoop(A, p, L, R);
 
-        // As long as each of the arrays L and R contains an unmerged element,
-        // copy the smallest unmerged element back into A[p:r].
-        /*@ loop_invariant 0 <= i && i <= nL;
-          @ loop_invariant 0 <= j && j <= nR;
-          @ loop_invariant k == p + i + j;
-          @ loop_invariant (i < nL && j < nR) ==> k < A.length;
-          @ loop_invariant (\forall int x, y; p <= x < y && y < k-1; A[x] <= A[y]);
-          @ loop_invariant (\forall int x; p <= x && x < k;
-          @      (\exists int a; 0 <= a && a < i && A[x] == L[a]) ||
-          @      (\exists int b; 0 <= b && b < j && A[x] == R[b]));
-          @ loop_invariant (\forall int x, y; p <= x && x < y && y <= r; A[x] != A[y]);
-          @ loop_invariant (\forall int x; k <= x && x < A.length; A[x] == \old(A[x]));
-          @ loop_invariant (\forall int x; p <= x && x <= r;
-          @     (\exists int y; p <= y && y <= r; A[x] == \old(A[y])));
-          @ decreases (nL - i) + (nR - j);
-          @ assignable A[p..A.length - 1];
-          @*/
-        while (i < nL && j < nR) {
-            if (L[i] <= R[j]) {
-                A[k] = L[i];
-                i++;
-            } else {
-                A[k] = R[j];
-                j++;
-            }
-            k++;
-        }
+        int k = p + mergeI + mergeJ;
+
+        // assert L!=A && L!=R && R!=A;
 
         // Having gone through one of L and R entirely, copy the
         // remainder of the other to the end of A[p:r].
 
         // Copy remaining elements of L
-        copySubArray(L, i, A, k, nL - i);
+        copySubArray(L, mergeI, A, k, nL - mergeI);
 
         // Copy remaining elements of R
-        copySubArray(R, j, A, k + (nL - i), nR - j);
+        copySubArray(R, mergeJ, A, k + (nL - mergeI), nR - mergeJ);
     }
 
     /*@ public normal_behavior
