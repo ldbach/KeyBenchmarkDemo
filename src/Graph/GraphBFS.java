@@ -2,6 +2,7 @@ package Graph;
 
 import java.util.*;
 
+// Algorithm in page 556 from the book Thomas H. Cormen et al. Introduction to Algorithms. 4th ed.
 public class GraphBFS {
 
     public enum Color {
