@@ -120,11 +120,13 @@ public class RabinKarp {
 
     /*@
       @ public normal_behavior
-      @ requires d >= 0;
-      @ requires q > 1;
+      @ requires text != null;
+      @ requires (\forall int k; 0 <= k && k < text.length; text[k] >= 0);
+      @ requires pattern != null;
       @ requires pattern.length >= 1;
       @ requires (\forall int k; 0 <= k && k < pattern.length; pattern[k] >= 0);
-      @ requires (\forall int k; 0 <= k && k < text.length; text[k] >= 0);
+      @ requires d >= 0;
+      @ requires q > 1;
       @ ensures \result >= -1;
       @ ensures \result <= text.length - pattern.length;
       @ ensures \result != -1 ==>
