@@ -63,6 +63,109 @@ public class RabinKarp {
         return hash;
     }
 
+    /*
+     * Checks whether pattern[0..pattern.length-1] equals
+     * text[s..s+pattern.length-1].
+     */
+    /*@
+      @ public normal_behavior
+      @ requires 0 <= s;
+      @ requires s + pattern.length <= text.length;
+      @ ensures \result <==> (\forall int i;
+      @            0 <= i && i < pattern.length;
+      @            pattern[i] == text[s + i]);
+      @ assignable \nothing;
+      @*/
+    private static boolean matchesAt(int[] text, int[] pattern, int s) {
+        /*@
+          @ loop_invariant 0 <= i && i <= pattern.length;
+          @ loop_invariant (\forall int k;
+          @        0 <= k && k < i;
+          @        pattern[k] == text[s + k]);
+          @ assignable \nothing;
+          @ decreases pattern.length - i;
+          @*/
+        for (int i = 0; i < pattern.length; i++) {
+            if (pattern[i] != text[s + i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /*
+     * Computes t_{s+1} from t_s (line 9 of RABIN_KARP_MATCHER),
+     * including the correction needed for Java's % operator.
+     */
+    /*@
+      @ public normal_behavior
+      @ requires d >= 0;
+      @ requires q > 1;
+      @ requires 0 <= t && t < q;
+      @ requires outgoing >= 0;
+      @ requires incoming >= 0;
+      @ ensures \result >= 0;
+      @ ensures \result < q;
+      @ assignable \nothing;
+      @*/
+    private static int rollHash(int t, int d, int h, int outgoing, int incoming, int q) {
+        int newT = (d * (t - outgoing * h) + incoming) % q;
+
+        if (newT < 0) {
+            newT += q;
+        }
+
+        return newT;
+    }
+
+    /*@
+      @ public normal_behavior
+      @ requires d >= 0;
+      @ requires q > 1;
+      @ requires pattern.length >= 1;
+      @ requires (\forall int k; 0 <= k && k < pattern.length; pattern[k] >= 0);
+      @ requires (\forall int k; 0 <= k && k < text.length; text[k] >= 0);
+      @ ensures \result >= -1;
+      @ ensures \result <= text.length - pattern.length;
+      @ ensures \result != -1 ==>
+      @     (\forall int i; 0 <= i && i < pattern.length; pattern[i] == text[\result + i]);
+      @ ensures \result == -1 ==>
+      @     (\forall int s; 0 <= s && s <= text.length - pattern.length;
+      @         !(\forall int i; 0 <= i && i < pattern.length; pattern[i] == text[s + i]));
+      @ assignable \nothing;
+      @*/
+    private static int rabinKarpCore(int[] text, int[] pattern, int d, int q) {
+        int n = text.length;
+        int m = pattern.length;
+
+        if (m > n) {
+            return -1;
+        }
+
+        int h = computeHighOrderFactor(d, m, q);
+        int p = computeInitialHash(pattern, m, d, q);
+        int t = computeInitialHash(text, m, d, q);
+
+        /*@
+          @ loop_invariant 0 <= s && s <= n - m + 1;
+          @ loop_invariant t >= 0 && t < q;
+          @ loop_invariant (\forall int k; 0 <= k && k < s;
+          @     !(\forall int i; 0 <= i && i < m; pattern[i] == text[k + i]));
+          @ assignable \nothing;
+          @ decreases n - m - s;
+          @*/
+        for (int s = 0; s <= n - m; s++) {
+            if (p == t && matchesAt(text, pattern, s)) {
+                return s;
+            }
+            if (s < n - m) {
+                t = rollHash(t, d, h, text[s], text[s + m], q);
+            }
+        }
+
+        return -1;
+    }
+
     private static int[] toIntArray(String s) {
         int[] result = new int[s.length()];
 
@@ -76,70 +179,13 @@ public class RabinKarp {
     /*
      * Rabin-Karp string matching.
      *
-     * Returns true if P occurs somewhere in T,
-     * and false otherwise.
+     * Returns the shift of the first occurrence of P in T,
+     * or -1 if P does not occur in T.
      */
-    /*
-     * Rabin-Karp string matching.
-     *
-     * Prints the shift whenever P occurs in T.
-     */
-    public static void rabinKarp(String T, String P, int d, int q) {
-        int n = T.length();
-        int m = P.length();
-
-        // Pattern cannot occur if it is longer than the text
-        if (m > n) {
-            return;
-        }
-
+    public static int rabinKarp(String T, String P, int d, int q) {
         int[] text = toIntArray(T);
         int[] pattern = toIntArray(P);
-
-        // Compute h = d^(m-1) mod q
-        int h = computeHighOrderFactor(d, m, q);
-
-        // Hash of the pattern and first text window
-        int p = computeInitialHash(pattern, m, d, q);
-        int t = computeInitialHash(text, m, d, q);
-
-        // Search all possible shifts
-        for (int s = 0; s <= n - m; s++) {
-
-            // Line 5: if p == t_s
-            if (p == t) {
-
-                // Line 6: if P[1..m] == T[s+1..s+m]
-                boolean match = true;
-
-                for (int i = 0; i < m; i++) {
-                    if (pattern[i] != text[s + i]) {
-                        match = false;
-                        break;
-                    }
-                }
-
-                if (match) {
-                    // Line 7: print "Pattern occurs with shift" s
-                    System.out.println("Pattern occurs with shift " + s);
-                }
-            }
-
-            // Line 8: if s < n - m
-            if (s < n - m) {
-
-                // Line 9: t_{s+1} =
-                // (d * (t_s - T[s+1] * h) + T[s+m+1]) mod q
-                // Note: Indexing adjusted for 0-based Java arrays
-                t = (d * (t - text[s] * h)
-                        + text[s + m]) % q;
-
-                // Correction for Java's remainder operator
-                if (t < 0) {
-                    t += q;
-                }
-            }
-        }
+        return rabinKarpCore(text, pattern, d, q);
     }
 
     public static void RABIN_KARP_MATCHER(String T, String P, int d, int q) {
@@ -194,6 +240,12 @@ public class RabinKarp {
         String T1 = "2359023141526739921";
         String P1 = "31415";
 
-        rabinKarp(T1, P1, 10, 13);
+        int shift = rabinKarp(T1, P1, 10, 13);
+
+        if (shift != -1) {
+            System.out.println("Pattern occurs with shift " + shift);
+        } else {
+            System.out.println("Pattern does not occur in text");
+        }
     }
 }
