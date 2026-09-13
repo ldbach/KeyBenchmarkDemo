@@ -46,9 +46,15 @@ public class TestFibonacciSearch {
 
             if (arr[i] < x) {
                 offset = i;
-                moveDown(fib);          // eliminate front part
+                //moveDown(fib);          // eliminate front part
+                fib.c = fib.b;
+                fib.b = fib.a;
+                fib.a = fib.c - fib.b;
             } else if (arr[i] > x) {
-                moveUp(fib);            // eliminate back part
+                //moveUp(fib);            // eliminate back part
+                fib.c = fib.a;
+                fib.b = fib.b - fib.a;
+                fib.a = fib.c - fib.b;
             } else {
                 return i;               // found
             }

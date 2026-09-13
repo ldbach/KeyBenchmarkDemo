@@ -6,6 +6,7 @@ public class RabinKarp {
 
     /*
      * Computes h = d^(m-1) mod q.
+     * Here computes the weight of the leading digit in an m-digit base-d number.
      */
     /*@
       @ public normal_behavior
@@ -34,7 +35,12 @@ public class RabinKarp {
 
     /*
      * Computes the hash of the first m characters of s.
+     * Uses method: hash = (...((s[0]*d + s[1])*d + s[2])*d + ...) mod q.
      * Change String s to array of integers.
+     *
+     * Used to compute both the pattern's hash (fixed for the whole run)
+     * and the text's initial window hash (later updated in O(1) per
+     * shift by rollHash, rather than recomputed from scratch).
      */
     /*@
       @ public normal_behavior
@@ -96,6 +102,18 @@ public class RabinKarp {
     /*
      * Computes t_{s+1} from t_s (line 9 of RABIN_KARP_MATCHER),
      * including the correction needed for Java's % operator.
+     *
+     * Rolls the hash forward in O(1) instead of recomputing from
+     * scratch: drop the outgoing digit (weight h = d^(m-1)),
+     * shift the rest up one place (x d), add the incoming digit.
+     *
+     * newT = d * (t - outgoing * h) + incoming   (mod q) with
+     * h is the weight of the leading digit.
+     * t is the current window hash.
+     * outgoing is the digit leaving.
+     * incoming is the digit coming.
+     *
+     * The case newT < 0 corrects Java's % operator.
      */
     /*@
       @ public normal_behavior
@@ -118,6 +136,16 @@ public class RabinKarp {
         return newT;
     }
 
+    /*
+     * Finds where `pattern` appears inside `text`, using hash values
+     * instead of comparing letters everywhere.
+     *
+     * Idea: give the pattern a hash value. Slide a same-size
+     * window across the text, giving each window a hash value too.
+     * Only when a window's hash value matches the pattern's do we
+     * bother comparing actual letters (to rule out a lucky coincidence).
+     * This way we skip letter-by-letter checks almost everywhere.
+     */
     /*@
       @ public normal_behavior
       @ requires text != null;
@@ -144,10 +172,11 @@ public class RabinKarp {
             return -1;
         }
 
-        int h = computeHighOrderFactor(d, m, q);
-        int p = computeInitialHash(pattern, m, d, q);
-        int t = computeInitialHash(text, m, d, q);
+        int h = computeHighOrderFactor(d, m, q); // weight used to roll the hash
+        int p = computeInitialHash(pattern, m, d, q); // pattern's hash value (fixed)
+        int t = computeInitialHash(text, m, d, q); // hash value of the first window
 
+        // Slide the window one position at a time across the text.
         /*@
           @ loop_invariant 0 <= s && s <= n - m + 1;
           @ loop_invariant t >= 0 && t < q;
@@ -157,9 +186,13 @@ public class RabinKarp {
           @ decreases n - m - s;
           @*/
         for (int s = 0; s <= n - m; s++) {
+            // hash value match -> double-check letter by letter,
+            // in case two different chunks happen to share the same hash value.
             if (p == t && matchesAt(text, pattern, s)) {
                 return s;
             }
+            // Move to the next window: update the hash value cheaply
+            // instead of recomputing it from scratch.
             if (s < n - m) {
                 t = rollHash(t, d, h, text[s], text[s + m], q);
             }
