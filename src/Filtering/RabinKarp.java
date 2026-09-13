@@ -2,6 +2,8 @@ package Filtering;
 
 // Introduction to Algorithms page 966
 
+// Missing same characters then the same hash value
+
 public class RabinKarp {
 
     /*
