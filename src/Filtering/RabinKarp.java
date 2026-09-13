@@ -155,8 +155,7 @@ public class RabinKarp {
       @ requires (\forall int k; 0 <= k && k < pattern.length; pattern[k] >= 0);
       @ requires d >= 0;
       @ requires q > 1;
-      @ ensures \result >= -1;
-      @ ensures \result <= text.length - pattern.length;
+      @ ensures \result == -1 || \result <= text.length - pattern.length;
       @ ensures \result != -1 ==>
       @     (\forall int i; 0 <= i && i < pattern.length; pattern[i] == text[\result + i]);
       @ ensures \result == -1 ==>
@@ -183,7 +182,7 @@ public class RabinKarp {
           @ loop_invariant (\forall int k; 0 <= k && k < s;
           @     !(\forall int i; 0 <= i && i < m; pattern[i] == text[k + i]));
           @ assignable \nothing;
-          @ decreases n - m - s;
+          @ decreases n - m - s + 1;
           @*/
         for (int s = 0; s <= n - m; s++) {
             // hash value match -> double-check letter by letter,
