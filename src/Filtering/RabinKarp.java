@@ -4,6 +4,8 @@ package Filtering;
 
 // Missing same characters then the same hash value
 
+// need accessible nothing
+
 public class RabinKarp {
 
     /*
