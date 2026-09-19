@@ -6,15 +6,28 @@ public class NaiveMatcher {
       @ public normal_behavior
       @ requires s != null;
       @ requires 0 <= start;
-      @ requires start + length <= s.length;
       @ requires length >= 1;
-      @ ensures \result == s[start];
+      @ requires start + length <= s.length;
+      @ ensures \result == (\sum int j; 0 <= j && j < length; s[start + j]);
+      @ accessible s[*];
       @ assignable \nothing;
       @*/
-    private static int simpleHash(
+    public static /*@ pure @*/ int simpleHash(
             int[] s, int start, int length) {
 
-        return s[start];
+        int sum = 0;
+
+        /*@
+          @ loop_invariant 0 <= i && i <= length;
+          @ loop_invariant sum == (\sum int j; 0 <= j && j < i; s[start + j]);
+          @ assignable \nothing;
+          @ decreases length - i;
+          @*/
+        for (int i = 0; i < length; i++) {
+            sum += s[start + i];
+        }
+
+        return sum;
     }
 
     /*@
@@ -29,7 +42,7 @@ public class NaiveMatcher {
       @      s + pattern.length <= text.length &&
       @      simpleHash(text, s, pattern.length)
       @        == simpleHash(pattern, 0, pattern.length));
-
+      @ ensures pattern.length > text.length ==> \result == false;
       @ ensures \result == false ==>
       @   (\forall int s;
       @      0 <= s &&
@@ -52,9 +65,11 @@ public class NaiveMatcher {
         /*@
           @ loop_invariant 0 <= s &&
           @     s <= text.length - pattern.length + 1;
+          @ loop_invariant
+          @     patternHash == simpleHash(pattern, 0, pattern.length);
           @ loop_invariant (\forall int k;
           @     0 <= k && k < s;
-          @     text[k] != patternHash);
+          @     simpleHash(text, k, pattern.length) != patternHash);
           @ assignable \nothing;
           @ decreases text.length - pattern.length - s + 1;
           @*/
