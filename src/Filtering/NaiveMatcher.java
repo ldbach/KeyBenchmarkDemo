@@ -1,6 +1,39 @@
 package Filtering;
 
+// \dl_pow concept thanks to https://research.ou.nl/ws/portalfiles/portal/41571299/Boer_M_de_IM9906_AF_SE_scriptie_PURE.pdf
+
 public class NaiveMatcher {
+
+    /*@
+      @ public normal_behavior
+      @ requires s != null;
+      @ requires 0 <= start;
+      @ requires length >= 1;
+      @ requires start + length <= s.length;
+      @ requires (\forall int e; e >= 0;
+      @            \dl_pow(10, e + 1) == 10 * \dl_pow(10, e));
+      @ ensures \result == (\sum int j; 0 <= j && j < length;
+      @            s[start + j] * \dl_pow(10, length - 1 - j));
+      @ accessible s[*];
+      @ assignable \nothing;
+      @*/
+    public static /*@ pure @*/ int computeHashWithWeights(int[] s, int start, int length) {
+        int hash = 0;
+
+        /*@
+          @ loop_invariant 0 <= i && i <= length;
+          @ loop_invariant hash * \dl_pow(10, length - i)
+          @     == (\sum int j; 0 <= j && j < i;
+          @            s[start + j] * \dl_pow(10, length - 1 - j));
+          @ assignable \nothing;
+          @ decreases length - i;
+          @*/
+        for (int i = 0; i < length; i++) {
+            hash = hash * 10 + s[start + i];
+        }
+
+        return hash;
+    }
 
     /*@
       @ public normal_behavior
