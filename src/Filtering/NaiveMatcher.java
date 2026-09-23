@@ -1,39 +1,6 @@
 package Filtering;
 
-// \dl_pow concept thanks to https://research.ou.nl/ws/portalfiles/portal/41571299/Boer_M_de_IM9906_AF_SE_scriptie_PURE.pdf
-
 public class NaiveMatcher {
-
-    /*@
-      @ public normal_behavior
-      @ requires s != null;
-      @ requires 0 <= start;
-      @ requires length >= 1;
-      @ requires start + length <= s.length;
-      @ requires (\forall int e; e >= 0;
-      @            \dl_pow(10, e + 1) == 10 * \dl_pow(10, e));
-      @ ensures \result == (\sum int j; 0 <= j && j < length;
-      @            s[start + j] * \dl_pow(10, length - 1 - j));
-      @ accessible s[*];
-      @ assignable \nothing;
-      @*/
-    public static /*@ pure @*/ int computeHashWithWeights(int[] s, int start, int length) {
-        int hash = 0;
-
-        /*@
-          @ loop_invariant 0 <= i && i <= length;
-          @ loop_invariant hash * \dl_pow(10, length - i)
-          @     == (\sum int j; 0 <= j && j < i;
-          @            s[start + j] * \dl_pow(10, length - 1 - j));
-          @ assignable \nothing;
-          @ decreases length - i;
-          @*/
-        for (int i = 0; i < length; i++) {
-            hash = hash * 10 + s[start + i];
-        }
-
-        return hash;
-    }
 
     /*@
       @ public normal_behavior
@@ -45,8 +12,7 @@ public class NaiveMatcher {
       @ accessible s[*];
       @ assignable \nothing;
       @*/
-    public static /*@ pure @*/ int simpleHash(
-            int[] s, int start, int length) {
+    public static /*@ pure @*/ int simpleHash(int[] s, int start, int length) {
 
         int sum = 0;
 
@@ -61,6 +27,16 @@ public class NaiveMatcher {
         }
 
         return sum;
+    }
+
+    /*@
+      @ public normal_behavior
+      @ requires true;
+      @ ensures \result == currentHash - outgoing + incoming;
+      @ assignable \nothing;
+      @*/
+    public static int rollHash(int currentHash, int outgoing, int incoming) {
+        return currentHash - outgoing + incoming;
     }
 
     /*@
@@ -85,36 +61,41 @@ public class NaiveMatcher {
 
       @ assignable \nothing;
       @*/
-    public static boolean contains(
-            int[] text, int[] pattern) {
+    public static boolean contains(int[] text, int[] pattern) {
 
         if (pattern.length > text.length) {
             return false;
         }
 
-        int patternHash =
-                simpleHash(pattern, 0, pattern.length);
+        int patternHash = simpleHash(pattern, 0, pattern.length);
+
+        // Only computed once, from scratch, for the very first window.
+        // Every later window's hash comes from rollHash instead.
+        int windowHash = simpleHash(text, 0, pattern.length);
 
         /*@
           @ loop_invariant 0 <= s &&
           @     s <= text.length - pattern.length + 1;
           @ loop_invariant
           @     patternHash == simpleHash(pattern, 0, pattern.length);
+          @ loop_invariant
+          @     windowHash == simpleHash(text, s, pattern.length);
           @ loop_invariant (\forall int k;
           @     0 <= k && k < s;
           @     simpleHash(text, k, pattern.length) != patternHash);
           @ assignable \nothing;
           @ decreases text.length - pattern.length - s + 1;
           @*/
-        for (int s = 0;
-             s <= text.length - pattern.length;
-             s++) {
-
-            int windowHash =
-                    simpleHash(text, s, pattern.length);
+        for (int s = 0; s <= text.length - pattern.length; s++) {
 
             if (patternHash == windowHash) {
                 return true;
+            }
+
+            // Slide to the next window in O(1), instead of calling
+            // simpleHash again.
+            if (s < text.length - pattern.length) {
+                windowHash = rollHash(windowHash, text[s], text[s + pattern.length]);
             }
         }
 
