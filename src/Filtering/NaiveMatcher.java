@@ -41,24 +41,47 @@ public class NaiveMatcher {
 
     /*@
       @ public normal_behavior
+      @ requires s != null;
+      @ requires 0 <= start;
+      @ requires length >= 1;
+      @ requires start + length + 1 <= s.length;
+      @ ensures (\sum int j; 0 <= j && j < length; s[start + 1 + j])
+      @      == (\sum int j; 0 <= j && j < length; s[start + j])
+      @         - s[start] + s[start + length];
+      @ assignable \nothing;
+      @*/
+    public static void rollLemma(int[] s, int start, int length) {
+        int i = 0;
+
+    /*@
+      @ loop_invariant 0 <= i && i <= length;
+      @ loop_invariant (\sum int j; 0 <= j && j < i; s[start + 1 + j])
+      @             == (\sum int j; 0 <= j && j < i; s[start + j])
+      @                - s[start] + s[start + i];
+      @ assignable \nothing;
+      @ decreases length - i;
+      @*/
+        while (i < length) {
+            i++;
+        }
+    }
+
+    /*@
+      @ public normal_behavior
       @ requires text != null;
       @ requires pattern != null;
       @ requires pattern.length >= 1;
-
       @ ensures \result == true ==>
       @   (\exists int s;
-      @      0 <= s &&
-      @      s + pattern.length <= text.length &&
-      @      simpleHash(text, s, pattern.length)
-      @        == simpleHash(pattern, 0, pattern.length));
+      @      0 <= s && s + pattern.length <= text.length;
+      @      (\sum int j; 0 <= j && j < pattern.length; text[s + j])
+      @        == (\sum int j; 0 <= j && j < pattern.length; pattern[j]));
       @ ensures pattern.length > text.length ==> \result == false;
       @ ensures \result == false ==>
       @   (\forall int s;
-      @      0 <= s &&
-      @      s + pattern.length <= text.length;
-      @      simpleHash(text, s, pattern.length)
-      @        != simpleHash(pattern, 0, pattern.length));
-
+      @      0 <= s && s + pattern.length <= text.length;
+      @      (\sum int j; 0 <= j && j < pattern.length; text[s + j])
+      @        != (\sum int j; 0 <= j && j < pattern.length; pattern[j]));
       @ assignable \nothing;
       @*/
     public static boolean contains(int[] text, int[] pattern) {
@@ -68,21 +91,18 @@ public class NaiveMatcher {
         }
 
         int patternHash = simpleHash(pattern, 0, pattern.length);
-
-        // Only computed once, from scratch, for the very first window.
-        // Every later window's hash comes from rollHash instead.
-        int windowHash = simpleHash(text, 0, pattern.length);
+        int windowHash  = simpleHash(text, 0, pattern.length);
 
         /*@
-          @ loop_invariant 0 <= s &&
-          @     s <= text.length - pattern.length + 1;
-          @ loop_invariant
-          @     patternHash == simpleHash(pattern, 0, pattern.length);
-          @ loop_invariant
-          @     windowHash == simpleHash(text, s, pattern.length);
-          @ loop_invariant (\forall int k;
-          @     0 <= k && k < s;
-          @     simpleHash(text, k, pattern.length) != patternHash);
+          @ loop_invariant 0 <= s && s <= text.length - pattern.length + 1;
+          @ loop_invariant patternHash
+          @     == (\sum int j; 0 <= j && j < pattern.length; pattern[j]);
+          @ loop_invariant s + pattern.length <= text.length ==>
+          @     windowHash
+          @       == (\sum int j; 0 <= j && j < pattern.length; text[s + j]);
+          @ loop_invariant (\forall int k; 0 <= k && k < s;
+          @     (\sum int j; 0 <= j && j < pattern.length; text[k + j])
+          @       != patternHash);
           @ assignable \nothing;
           @ decreases text.length - pattern.length - s + 1;
           @*/
@@ -92,9 +112,8 @@ public class NaiveMatcher {
                 return true;
             }
 
-            // Slide to the next window in O(1), instead of calling
-            // simpleHash again.
             if (s < text.length - pattern.length) {
+                rollLemma(text, s, pattern.length);
                 windowHash = rollHash(windowHash, text[s], text[s + pattern.length]);
             }
         }
