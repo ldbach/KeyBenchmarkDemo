@@ -81,8 +81,8 @@
 // 
 {
     "class" : "de.uka.ilkd.key.proof.init.FunctionalOperationContractPO",
-    "contract" : "Searching2.InterpolationSearch[Searching2.InterpolationSearch::interpolationSearch([I,int)].JML normal_behavior operation contract.0",
-    "name" : "Searching2.InterpolationSearch[Searching2.InterpolationSearch::interpolationSearch([I,int)].JML normal_behavior operation contract.0"
+    "contract" : "Searching.InterpolationSearch[Searching.InterpolationSearch::interpolationSearch([I,int)].JML normal_behavior operation contract.0",
+    "name" : "Searching.InterpolationSearch[Searching.InterpolationSearch::interpolationSearch([I,int)].JML normal_behavior operation contract.0"
 }
 
 \proof {
@@ -947,7 +947,7 @@
                               (rule "notLeft" (formula "1"))
                               (rule "variableDeclarationAssign" (formula "16") (term "1"))
                               (rule "variableDeclaration" (formula "16") (term "1") (newnames "expected"))
-                               (builtin "Use Operation Contract" (formula "16") (newnames "heapBefore_computeExpected,result_computeExpected,exc_0") (contract "Searching2.InterpolationSearch[Searching2.InterpolationSearch::computeExpected([I,int,int,int)].JML normal_behavior operation contract.0") (modality "diamond"))
+                               (builtin "Use Operation Contract" (formula "16") (newnames "heapBefore_computeExpected,result_computeExpected,exc_0") (contract "Searching.InterpolationSearch[Searching.InterpolationSearch::computeExpected([I,int,int,int)].JML normal_behavior operation contract.0") (modality "diamond"))
                               (branch "Post (computeExpected)"
                                   (builtin "One Step Simplification" (formula "14"))
                                  (rule "andLeft" (formula "14"))

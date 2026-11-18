@@ -53,8 +53,7 @@ public class NaiveMatcher {
     public static void rollLemma(int[] s, int start, int length) {
         int i = 0;
 
-    /*@
-      @ loop_invariant 0 <= i && i <= length;
+    /*@ loop_invariant 0 <= i && i <= length;
       @ loop_invariant (\sum int j; 0 <= j && j < i; s[start + 1 + j])
       @             == (\sum int j; 0 <= j && j < i; s[start + j])
       @                - s[start] + s[start + i];
